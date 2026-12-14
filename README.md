@@ -3,6 +3,8 @@
 > 美西 VPS 到本地中控站的动脉贯通。
 > 把 VPS / PC / DSH / MCP 四层资产模块化入库，可复现部署，Git 版本封印。
 
+> ⚠️ 本仓库所有地址与口令均为占位符（`<VPS_TAILSCALE_IP>` 等），真实值只存在于部署方的 `.env`。
+
 ## 架构
 
 ```plain
@@ -10,7 +12,7 @@
    移动端浏览器 ──────────────────────────────┐
                                               ▼
 ┌──────────────────────────────────────────────────────────────┐
-│  VPS 100.109.206.100 (DediRock, Debian 12)                   │
+│  VPS <VPS_TAILSCALE_IP> (DediRock, Debian 12)                   │
 │                                                              │
 │  nginx :80/:8444  ──► 公网入口 /h/ + TLS + 口令                │
 │  :443                ──► sing-box Reality (不动)              │
@@ -19,7 +21,7 @@
 │  Docker × 11: sing-box / prometheus / cadvisor /              │
 │              traffmonetizer / urmine / repocket / ...        │
 └──────────────────────────┬───────────────────────────────────┘
-                           │ Tailscale (100.117.110.112)
+                           │ Tailscale (<PC_TAILSCALE_IP>)
                            ▼
 ┌──────────────────────────────────────────────────────────────┐
 │  PC longz (Windows, 神舟 RTX 3060)                          │
@@ -84,7 +86,7 @@ python scripts/bootstrap.py check
 
 ```bash
 # 提交指令 (需要 Bearer token)
-curl -X POST http://100.109.206.100:9000/submit \
+curl -X POST http://<VPS_TAILSCALE_IP>:9000/submit \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $CS_TOKEN" \
   -d '{"prompt":"总结今天的部署","model":"nvidia_nim/stepfun-ai/step-5-preview"}'
@@ -92,7 +94,7 @@ curl -X POST http://100.109.206.100:9000/submit \
 
 # 查询结果
 curl -H "Authorization: Bearer $CS_TOKEN" \
-  http://100.109.206.100:9000/status/job-xxxx
+  http://<VPS_TAILSCALE_IP>:9000/status/job-xxxx
 ```
 
 **实测**：提交 → VPS 队列 → PC worker 领 → DSH 调度模型 → 执行 → 回传，**14-50 秒完成**。
@@ -103,7 +105,7 @@ curl -H "Authorization: Bearer $CS_TOKEN" \
 |---|---|
 | 密钥 | 全部在 `.env`（已 gitignore）+ `.env.example` 占位；`scan_secrets.py` 入库前强制扫描 |
 | **编排器** | **Bearer token 鉴权**（`CS_TOKEN`）+ UFW 9000 未放行 → 双保险 |
-| 网关 | Caddy 层校验 `Bearer LOBE-2026-SHELL`，无 key 直接 401 |
+| 网关 | Caddy 层校验 `Bearer <GATEWAY_SHELL_KEY>`，无 key 直接 401 |
 | 公网 | nginx TLS + Let's Encrypt 真证书 + 访问口令 + DSH 签名 cookie |
 | Origin | DSH `trustedHosts` 白名单 |
 
@@ -122,7 +124,7 @@ Token 优先从 `CS_TOKEN` 环境变量读；未配置时 VPS 自动生成随机
 
 ## 关键约束
 
-- **VPS 公网 22 端口不通** → SSH 必须走 Tailscale IP `100.109.206.100`
+- **VPS 公网 22 端口不通** → SSH 必须走 Tailscale IP `<VPS_TAILSCALE_IP>`
 - **本机有系统代理** `HTTP_PROXY=127.0.0.1:10808` → 内网请求必须清代理（见 `orchestrator/net.py`）
 - **不碰 443** → sing-box Reality 占用
 - **不碰 Docker 11 容器** → 只抽配置进库，不重建
