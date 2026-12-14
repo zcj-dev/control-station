@@ -15,10 +15,10 @@ $OUTLOG   = "C:\adb\Farm\logs\u2mcp.log"
 
 # 已知设备端点候选 (IP 会变, 所以每次都靠 mDNS + 全网扫描找回)
 $CANDIDATES = @(
-  "192.168.0.110:5555",
-  "192.168.0.104:5555",
-  "192.168.0.106:5555",
-  "192.168.0.103:37231"
+  "<PHONE_LAN_IP_1>:5555",
+  "<PHONE_LAN_IP_2>:5555",
+  "<PHONE_LAN_IP_3>:5555",
+  "<PHONE_LAN_IP_4>:37231"
 )
 
 New-Item -ItemType Directory -Path (Split-Path $LOG) -Force | Out-Null

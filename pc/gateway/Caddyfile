@@ -1,6 +1,6 @@
 :8327 {
     @authorized {
-        header Authorization "Bearer LOBE-2026-SHELL"
+        header Authorization "Bearer <GATEWAY_KEY>"
     }
     handle @authorized {
         reverse_proxy 127.0.0.1:8326 {
@@ -16,13 +16,13 @@
     @d path /d /d/*
     handle @d {
         rewrite * /?token=${DSH_LAUNCH_TOKEN}
-        reverse_proxy 100.117.110.112:3080 {
-            header_down Location "http://100.117.110.112:3081/"
+        reverse_proxy <PC_TAILSCALE_IP>:3080 {
+            header_down Location "http://<PC_TAILSCALE_IP>:3081/"
         }
     }
     handle {
-        reverse_proxy 100.117.110.112:3080 {
-            header_down Location "http://100.117.110.112:3081/"
+        reverse_proxy <PC_TAILSCALE_IP>:3080 {
+            header_down Location "http://<PC_TAILSCALE_IP>:3081/"
         }
     }
 }

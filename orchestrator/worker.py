@@ -8,7 +8,7 @@ orchestrator/worker.py —— 中控站执行器 (PC 侧)
 零外部依赖 (只用标准库)。
 
 用法:
-  python worker.py --server 100.109.206.100:9000 --interval 5
+  python worker.py --server <VPS_TAILSCALE_IP>:9000 --interval 5
   python worker.py --once          # 只跑一轮 (测试用)
 """
 import argparse
@@ -154,7 +154,7 @@ def main():
         os.environ.setdefault(k, v)
     ap = argparse.ArgumentParser()
     ap.add_argument('--server', default=os.environ.get('CS_SERVER',
-                    'http://%s:%s' % (env.get('VPS_TAILSCALE_IP', '100.109.206.100'),
+                    'http://%s:%s' % (env.get('VPS_TAILSCALE_IP', '<VPS_TAILSCALE_IP>'),
                                       env.get('CS_PORT', '9000'))))
     ap.add_argument('--dsh', default=os.environ.get('DSH_GATEWAY_URL',
                     'http://127.0.0.1:%s' % env.get('DSH_GATEWAY_PORT', '8326')))

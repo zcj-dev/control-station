@@ -9,7 +9,7 @@ python scripts/bootstrap.py check
 输出示例：
 
 ```plain
-  [OK ] DSH Web        100.117.110.112:3080
+  [OK ] DSH Web        <PC_TAILSCALE_IP>:3080
   [OK ] DSH 网关         127.0.0.1:8326
   [OK ] Caddy Web      127.0.0.1:3081
   [OK ] Caddy 网关       127.0.0.1:8327
@@ -24,12 +24,12 @@ python scripts/bootstrap.py check
 
 | 用途 | 地址 |
 |---|---|
-| DSH Web (Tailscale) | `http://100.117.110.112:3080/?token=<当前token>` |
-| DSH 短链 (Tailscale) | `http://100.117.110.112:3081/d/` |
-| DSH 网关 (Tailscale) | `http://100.117.110.112:8327/v1/` + `Bearer LOBE-2026-SHELL` |
-| 公网 (VPS) | `https://23.95.35.82.nip.io:8444/h/` |
-| u2mcp MCP | `http://100.117.110.112:8765/mcp` + `Bearer u2mcp-mobile-2026` |
-| 编排器 | `http://100.109.206.100:9000/health`（无鉴权）/ 其余接口需 `Bearer $CS_TOKEN` |
+| DSH Web (Tailscale) | `http://<PC_TAILSCALE_IP>:3080/?token=<当前token>` |
+| DSH 短链 (Tailscale) | `http://<PC_TAILSCALE_IP>:3081/d/` |
+| DSH 网关 (Tailscale) | `http://<PC_TAILSCALE_IP>:8327/v1/` + `Bearer <GATEWAY_KEY>` |
+| 公网 (VPS) | `https://<VPS_PUBLIC_IP>.nip.io:8444/h/` |
+| u2mcp MCP | `http://<PC_TAILSCALE_IP>:8765/mcp` + `Bearer u2mcp-mobile-2026` |
+| 编排器 | `http://<VPS_TAILSCALE_IP>:9000/health`（无鉴权）/ 其余接口需 `Bearer $CS_TOKEN` |
 
 **token 每次 DSH 重启都会变** → 从 `D:\000\dsh\dsh-web.log` 最后一行 `dsh web: http://...token=` 取。
 supervisor 会自动把新 token 同步到 Caddy 和 VPS 公网短链。
@@ -50,7 +50,7 @@ ssh vps "systemctl restart control-station && systemctl is-active control-statio
 ssh vps "tail -30 /opt/control-station/orchestrator.log"
 
 # 看最近任务 (需要 token)
-curl -H "Authorization: Bearer $CS_TOKEN" http://100.109.206.100:9000/jobs
+curl -H "Authorization: Bearer $CS_TOKEN" http://<VPS_TAILSCALE_IP>:9000/jobs
 
 # 取 VPS 上自动生成的 token (若 .env 里没配 CS_TOKEN)
 ssh vps "cat /opt/control-station/queue/token.txt"
@@ -62,7 +62,7 @@ ssh vps "cat /opt/control-station/queue/token.txt"
 ssh vps          # 用 ~/.ssh/config 的别名 (Tailscale IP)
 ```
 
-**公网 22 端口不通**，必须走 Tailscale IP `100.109.206.100`。
+**公网 22 端口不通**，必须走 Tailscale IP `<VPS_TAILSCALE_IP>`。
 密码在 `.env` 的 `VPS_SSH_PASSWORD`。
 
 ## 密钥管理
@@ -107,7 +107,7 @@ python scripts/bootstrap.py pc
 
 **2026-11-09 实际事故**：宿主机重启后有人手工跑了
 `node .../dsh/lib/bin.js web`，**漏掉 `--host` 参数** → DSH 绑到 `127.0.0.1:3080`
-→ Caddy 反代目标 `100.117.110.112:3080` 不存在 → **Caddy :3081/:8327 连不上**
+→ Caddy 反代目标 `<PC_TAILSCALE_IP>:3080` 不存在 → **Caddy :3081/:8327 连不上**
 → **VPS 公网入口 8444 返回 502**。
 
 **正确做法**：**永远不要手工起 DSH**。要重启就跑：
@@ -129,7 +129,7 @@ supervisor 的启动参数（含 `--host` / `--port` / `--trusted-host`）在
 ```powershell
 Get-NetTCPConnection -LocalPort 3080 -State Listen |
   Select-Object LocalAddress, OwningProcess
-# 必须是 100.117.110.112, 不是 127.0.0.1
+# 必须是 <PC_TAILSCALE_IP>, 不是 127.0.0.1
 ```
 
 ## Caddy 已纳入 supervisor 守护

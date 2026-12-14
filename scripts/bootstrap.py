@@ -45,7 +45,7 @@ def vps_connect(env):
     import paramiko
     ssh = paramiko.SSHClient()
     ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    ssh.connect(env.get('VPS_TAILSCALE_IP', '100.109.206.100'),
+    ssh.connect(env.get('VPS_TAILSCALE_IP', '<VPS_TAILSCALE_IP>'),
                 username='root', password=env['VPS_SSH_PASSWORD'], timeout=20)
     return ssh
 
@@ -170,7 +170,7 @@ def check(env):
     # Caddy 无 key 返回 401 —— 两者都是"活着"的正确表现)
     # 注意绑定地址不同: DSH Web 绑 Tailscale IP, 网关绑 127.0.0.1
     import socket
-    host_ip = env.get('DSH_HOST_IP', '100.117.110.112')
+    host_ip = env.get('DSH_HOST_IP', '<PC_TAILSCALE_IP>')
     for name, port, host in [
             ('DSH Web', 3080, host_ip),
             ('DSH 网关', 8326, '127.0.0.1'),
@@ -190,7 +190,7 @@ def check(env):
         print('  [%s] %-14s %s:%d' % (mark, name, host, port))
 
     st, body = net.get_json('http://%s:%s/health' % (
-        env.get('VPS_TAILSCALE_IP', '100.109.206.100'), env.get('CS_PORT', '9000')), timeout=10)
+        env.get('VPS_TAILSCALE_IP', '<VPS_TAILSCALE_IP>'), env.get('CS_PORT', '9000')), timeout=10)
     mark = 'OK ' if st == 200 else 'DOWN'
     if mark == 'DOWN':
         ok = False
@@ -200,10 +200,10 @@ def check(env):
     cs_token = env.get('CS_TOKEN', '')
     if cs_token:
         st_auth, _ = net.get_json('http://%s:%s/jobs' % (
-            env.get('VPS_TAILSCALE_IP', '100.109.206.100'), env.get('CS_PORT', '9000')),
+            env.get('VPS_TAILSCALE_IP', '<VPS_TAILSCALE_IP>'), env.get('CS_PORT', '9000')),
             timeout=10, headers={'Authorization': 'Bearer ' + cs_token})
         st_noauth, _ = net.get_json('http://%s:%s/jobs' % (
-            env.get('VPS_TAILSCALE_IP', '100.109.206.100'), env.get('CS_PORT', '9000')),
+            env.get('VPS_TAILSCALE_IP', '<VPS_TAILSCALE_IP>'), env.get('CS_PORT', '9000')),
             timeout=10)
         if st_auth == 200 and st_noauth == 401:
             print('  [OK ] 编排器鉴权   有token=200 / 无token=401')

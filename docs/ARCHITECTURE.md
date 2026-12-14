@@ -4,11 +4,11 @@
 
 | 层 | 主机 | 端口 | 组件 |
 |---|---|---|---|
-| 公网入口 | VPS 100.109.206.100 | 80 / 8444 | nginx + Let's Encrypt |
+| 公网入口 | VPS <VPS_TAILSCALE_IP> | 80 / 8444 | nginx + Let's Encrypt |
 | 代理 | VPS | 443 / 8443 / 9443 | sing-box Reality / Hysteria2 / TUIC |
 | 编排 | VPS | 9000 | control-station orchestrator (systemd) |
 | 观测 | VPS | 9090 / 8080 / 9100 | prometheus / cadvisor / node-exporter |
-| 运行时 | PC 100.117.110.112 | 3080 / 8326 | DSH Web + OpenAI 网关 |
+| 运行时 | PC <PC_TAILSCALE_IP> | 3080 / 8326 | DSH Web + OpenAI 网关 |
 | 接入 | PC | 3081 / 8327 | Caddy 短链 + 带 key 转发壳 |
 | 移动自动化 | PC | 8765 | u2mcp (77 工具, MCP streamable-http) |
 | 执行器 | PC | — | worker.py (轮询编排器) |
@@ -47,7 +47,7 @@
 ## 端口绑定（易踩）
 
 ```
-DSH Web  :3080  绑 100.117.110.112  (Tailscale IP, 不绑 127.0.0.1)
+DSH Web  :3080  绑 <PC_TAILSCALE_IP>  (Tailscale IP, 不绑 127.0.0.1)
 DSH 网关 :8326  绑 127.0.0.1        (仅本机)
 Caddy    :3081  绑 0.0.0.0
 Caddy    :8327  绑 0.0.0.0
@@ -62,7 +62,7 @@ u2mcp    :8765  绑 0.0.0.0
 
 **症状**：worker 连 VPS 报 `http 502`，但 `Invoke-WebRequest` 直连同一个 URL 返回 200。
 
-**根因**：本机装了 v2rayN，环境里有 `HTTP_PROXY=http://127.0.0.1:10808`。Python 的 `urllib` 默认读环境变量 → Tailscale 内网请求被丢给代理 → 代理不认识 `100.109.206.100` → 502。
+**根因**：本机装了 v2rayN，环境里有 `HTTP_PROXY=http://127.0.0.1:10808`。Python 的 `urllib` 默认读环境变量 → Tailscale 内网请求被丢给代理 → 代理不认识 `<VPS_TAILSCALE_IP>` → 502。
 
 **修法**：抽出 `orchestrator/net.py`，import 时清掉所有 proxy 变量 + 设 `NO_PROXY=*`。**所有访问内网的脚本都必须先 import 它**。
 
@@ -76,7 +76,7 @@ u2mcp    :8765  绑 0.0.0.0
 
 ### 坑 3：URL 少 http:// 前缀
 
-**症状**：worker 报 `unknown url type: 100.109.206.100`。
+**症状**：worker 报 `unknown url type: <VPS_TAILSCALE_IP>`。
 
 **根因**：`--server` 默认值拼成 `'%s:%s' % (ip, port)`，`urllib` 需要完整 scheme。
 

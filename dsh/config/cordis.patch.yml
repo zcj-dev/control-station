@@ -88,9 +88,9 @@
   name: "@deepseek-ai/dsh-client-connection"
   config:
     trustedHosts:
-      - 100.117.110.112:3081
-      - 23.95.35.82.nip.io:8444
-      - 23.95.35.82.nip.io
+      - <PC_TAILSCALE_IP>:3081
+      - <VPS_PUBLIC_IP>.nip.io:8444
+      - <VPS_PUBLIC_IP>.nip.io
 
 # ===== Token 娑堣€椾紭鍖?(2026-11-07) =====
 # 1) 宸ュ叿缁撴灉瑁佸壀: 榛樿 8192 瀛楃鎵嶈 -> 闄嶅埌 3000, 澶村熬鍚勭暀 1200/800

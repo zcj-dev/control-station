@@ -20,14 +20,14 @@ $DSH_LOG    = "D:\000\dsh\dsh.log"
 $TOKEN_FILE = "D:\000\dsh\dsh-token.txt"
 $WEB_LOG    = "D:\000\dsh\dsh-web.log"
 $WEB_ERR    = "D:\000\dsh\dsh-web.err"
-$HOST_IP    = "100.117.110.112"
-$LAN_IP     = "192.168.0.111"
+$HOST_IP    = "<PC_TAILSCALE_IP>"
+$LAN_IP     = "<LOCAL_LAN_IP>"
 $PORT       = 3080
 $CDY_PORT   = 3081
 $GW_KEY     = $env:DSH_GATEWAY_KEY
 $SHELL_KEY  = $env:DSH_SHELL_KEY
 # 公网入口: VPS (DediRock) 上 nginx 的 /h 短链需要同步 DSH launch token
-$VPS_HOST   = "root@23.95.35.82"
+$VPS_HOST   = "root@<VPS_PUBLIC_IP>"
 $VPS_SCRIPT = "/root/dsh-set-token.sh"
 $SSHPASS    = $env:VPS_SSH_PASSWORD
 $SSH_BIN    = "C:\Windows\System32\OpenSSH\ssh.exe"
@@ -74,7 +74,7 @@ function Write-Caddyfile($token) {
   $text = ($L -join "`r`n") + "`r`n"
   [System.IO.File]::WriteAllText($CADDY_CF, $text, (New-Object System.Text.ASCIIEncoding))
 
-  # NOTE: the LAN-only entry (192.168.0.111:3081) is intentionally NOT generated.
+  # NOTE: the LAN-only entry (<LOCAL_LAN_IP>:3081) is intentionally NOT generated.
   # DSH issues dsh-auth-* cookies bound to the request authority, so a client that
   # reaches the app via a different host than the one in the cookie gets rejected.
   # One authority = one entry. Keep the Tailscale host as the single phone entry.
@@ -148,7 +148,7 @@ while ($true) {
       Log "DSH down on $PORT - launching"
       Remove-Item $WEB_LOG, $WEB_ERR -ErrorAction SilentlyContinue
       $proc = Start-Process -FilePath $DSH_CLI `
-            -ArgumentList @("web","--no-open","--host",$HOST_IP,"--port",$PORT,"--trusted-host","23.95.35.82","--trusted-host",$LAN_IP,"--trusted-host",($LAN_IP + ":3081")) `
+            -ArgumentList @("web","--no-open","--host",$HOST_IP,"--port",$PORT,"--trusted-host","<VPS_PUBLIC_IP>","--trusted-host",$LAN_IP,"--trusted-host",($LAN_IP + ":3081")) `
             -WorkingDirectory "C:\Users\chan\.dsh" `
             -RedirectStandardOutput $WEB_LOG -RedirectStandardError $WEB_ERR `
             -PassThru -WindowStyle Hidden
