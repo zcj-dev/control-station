@@ -1,5 +1,6 @@
 # control-station · 中控站架构
 
+[![GitHub release](https://img.shields.io/github/v/release/zcj-dev/control-station)](https://github.com/zcj-dev/control-station/releases)
 [![CI](https://github.com/zcj-dev/control-station/actions/workflows/ci.yml/badge.svg)](https://github.com/zcj-dev/control-station/actions/workflows/ci.yml)
 [![Secret Scan](https://github.com/zcj-dev/control-station/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/zcj-dev/control-station/actions/workflows/secret-scan.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
