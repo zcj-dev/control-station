@@ -1,5 +1,10 @@
 # control-station · 中控站架构
 
+[![CI](https://github.com/zcj-dev/control-station/actions/workflows/ci.yml/badge.svg)](https://github.com/zcj-dev/control-station/actions/workflows/ci.yml)
+[![Secret Scan](https://github.com/zcj-dev/control-station/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/zcj-dev/control-station/actions/workflows/secret-scan.yml)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![license](https://img.shields.io/badge/license-MIT-green)
+
 > 美西 VPS 到本地中控站的动脉贯通。
 > 把 VPS / PC / DSH / MCP 四层资产模块化入库，可复现部署，Git 版本封印。
 
