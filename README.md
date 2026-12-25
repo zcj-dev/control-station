@@ -1,22 +1,30 @@
+<div align="center">
+
 # control-station · 中控站架构
 
 [![GitHub release](https://img.shields.io/github/v/release/zcj-dev/control-station)](https://github.com/zcj-dev/control-station/releases)
-[![CI](https://github.com/zcj-dev/control-station/actions/workflows/ci.yml/badge.svg)](https://github.com/zcj-dev/control-station/actions/workflows/ci.yml)
-[![Secret Scan](https://github.com/zcj-dev/control-station/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/zcj-dev/control-station/actions/workflows/secret-scan.yml)
-![python](https://img.shields.io/badge/python-3.10%2B-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
+[![CI](https://img.shields.io/github/actions/workflow/status/zcj-dev/control-station/ci.yml)](https://github.com/zcj-dev/control-station/actions/workflows/ci.yml)
+[![Secret Scan](https://img.shields.io/github/actions/workflow/status/zcj-dev/control-station/secret-scan.yml)](https://github.com/zcj-dev/control-station/actions/workflows/secret-scan.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+</div>
+
+---
 
 > 美西 VPS 到本地中控站的动脉贯通。
 > 把 VPS / PC / DSH / MCP 四层资产模块化入库，可复现部署，Git 版本封印。
 
 > ⚠️ 本仓库所有地址与口令均为占位符（`<VPS_TAILSCALE_IP>` 等），真实值只存在于部署方的 `.env`。
 
+---
+
 ## 架构
 
 ```plain
-                         公网 HTTPS (LE 证书, 8444)
-   移动端浏览器 ──────────────────────────────┐
-                                              ▼
+                          公网 HTTPS (LE 证书, 8444)
+    移动端浏览器 ──────────────────────────────┐
+                                               ▼
 ┌──────────────────────────────────────────────────────────────┐
 │  VPS <VPS_TAILSCALE_IP> (DediRock, Debian 12)                   │
 │                                                              │
@@ -142,3 +150,24 @@ Token 优先从 `CS_TOKEN` 环境变量读；未配置时 VPS 自动生成随机
 python scripts/bootstrap.py check     # 全链路健康检查
 python scripts/scan_secrets.py        # 密钥泄漏扫描 (0 命中才算过)
 ```
+
+---
+
+## 🤝 贡献
+
+欢迎提交 Issue 和 Pull Request。请先阅读 [**CONTRIBUTING.md**](./CONTRIBUTING.md) 了解贡献流程、提交规范与许可证说明。
+
+本项目遵循 [**Contributor Covenant 行为准则**](./CODE_OF_CONDUCT.md)，参与即表示同意遵守。
+
+---
+
+## 📬 联系
+
+- Mail: `jzc181068@gmail.com`
+- Issue 和 PR: [github.com/zcj-dev/control-station](https://github.com/zcj-dev/control-station)
+
+---
+
+## 📄 许可证
+
+本项目基于 [MIT 许可证](./LICENSE) 开源。
